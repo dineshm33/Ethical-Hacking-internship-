@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EduSafe Web Audit</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><main class="wrap">
+<header><div class="brand">EDUSAFE <span>WEB AUDIT</span></div><p>Passive web application security assessment</p></header>
+<section class="panel"><h1>Website security scanner</h1><p class="muted">Assess HTTP security headers, HTTPS, cookies and basic server disclosure.</p>
+<form method="post"><label for="target">Authorized website URL</label><input id="target" name="target" placeholder="https://example.com" required>
+<label class="confirm"><input type="checkbox" name="authorized" value="yes" required> I own this website or have explicit permission to assess it.</label>
+<button type="submit">Run passive assessment</button></form><a class="demo" href="/demo">View sample demo (no network scan)</a>
+{% with messages = get_flashed_messages() %}{% if messages %}<div class="alert">{% for m in messages %}<p>{{m}}</p>{% endfor %}</div>{% endif %}{% endwith %}</section>
+{% if result %}<section class="panel"><div class="score"><div><small>SECURITY POSTURE INDICATOR</small><strong>{{result.score}}<small>/100</small></strong><span>{{result.grade}}</span></div><div class="meta">HTTP {{result.status_code}}<br>{{result.scanned_at}}<br><a href="/report.pdf">Download PDF report</a></div></div>
+<h2>Assessment findings</h2><div class="tablewrap"><table><thead><tr><th>Check</th><th>Status</th><th>Severity</th><th>Observation</th></tr></thead><tbody>
+{% for f in result.findings %}<tr><td>{{f.check}}</td><td>{{f.status}}</td><td><span class="tag {{f.severity|lower}}">{{f.severity}}</span></td><td>{{f.detail}}</td></tr>{% endfor %}
+</tbody></table></div><h2>TLS details</h2><p>{{result.tls}}</p><p class="notice">{{result.note}}</p></section>{% endif %}
+<footer>Educational project • Passive checks only • Test only with authorization</footer></main></body></html>
